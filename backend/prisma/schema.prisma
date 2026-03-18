@@ -1,0 +1,110 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  User_Id             String   @id @default(uuid()) @db.Uuid
+  First_Name          String?
+  Last_Name           String?
+  Work_Email          String   @unique
+  Personal_Email       String?
+  Password            String
+  Mobile_Number       String?
+  Emergency_Mobile_No String?
+  Role                String?
+  Designation         String?
+  Department          String?
+  Date_of_Birth       DateTime?
+  Profile_Photo_URL   String?
+  Resume_URL          String?
+  Salary              String?
+  Last_Increment      String?
+  Current_Salary      String?
+  Joining_Date        DateTime?
+  Manager             String?
+  Contract            String?
+  Marital_Status      String?
+  Anniversary_Date    DateTime?
+  Gender              String?
+  Address             String?
+  City                String?
+  State               String?
+  Nationality         String?
+  Theme               String   @default("light")
+  Created_at          DateTime @default(now())
+  Updated_at          DateTime @updatedAt
+
+  tasks               Task[]      @relation("CreatedBy")
+  assignedTasks       TaskMember[]
+  timeLogs            TimeLog[]
+}
+
+model Task {
+  Task_Id       String   @id @default(uuid()) @db.Uuid
+  User_Id       String   @db.Uuid // Creator / Owner
+  
+  // New Fields
+  Client_Name   String?
+  System_Name   String?
+  Task_Type     String?   // Bug, Add-on, New Req., Error
+  
+  Title         String
+  Description   String?
+  
+  Assigned_Person_Name String? // Added this
+  
+  // Timeline
+  Assigned_Date DateTime  @default(now())
+  Deadline      DateTime?
+  Start_Time    DateTime? // Actual total start
+  End_Time      DateTime? // Actual total end
+  
+  Expected_Time String?
+  Priority      String    @default("Medium") // Low, Medium, High
+  Category      String?
+  Status        String    @default("Pending") // Pending, In Progress, Completed, Hold
+  Remark        String?
+  
+  // File Handling
+  Attachment_URL String?
+  Proof_URL      String?
+  
+  // Time Tracking
+  Total_Time    Int       @default(0) // Total seconds spent across all logs
+  Is_Running    Boolean   @default(false)
+
+  Created_at    DateTime  @default(now())
+  Updated_at    DateTime  @updatedAt
+
+  user          User      @relation("CreatedBy", fields: [User_Id], references: [User_Id])
+  members       TaskMember[]
+  timeLogs      TimeLog[]
+}
+
+model TaskMember {
+  Id       String @id @default(uuid()) @db.Uuid
+  Task_Id  String @db.Uuid
+  User_Id  String @db.Uuid
+  
+  task     Task @relation(fields: [Task_Id], references: [Task_Id], onDelete: Cascade)
+  user     User @relation(fields: [User_Id], references: [User_Id], onDelete: Cascade)
+
+  @@unique([Task_Id, User_Id])
+}
+
+model TimeLog {
+  Id         String   @id @default(uuid()) @db.Uuid
+  Task_Id    String   @db.Uuid
+  User_Id    String   @db.Uuid
+  Start_Time DateTime @default(now())
+  End_Time   DateTime?
+  Duration   Int?     // Duration in seconds for this segment
+
+  task       Task     @relation(fields: [Task_Id], references: [Task_Id], onDelete: Cascade)
+  user       User     @relation(fields: [User_Id], references: [User_Id], onDelete: Cascade)
+}
